@@ -446,17 +446,16 @@ function scene.keyUp(key)
         for id=1,game.map.tracks do
             if game.tracks[id].name:find(k) then
                 local s=game.tracks[id].nameList
+                -- A release is weak while another key of the same track is still held
+                local weak=false
                 for j=1,#s do
                     local kbKey=KEY_MAP_inv[s[j]]
-                    if kbKey and kbIsDown(kbKey) then
-                        if minTime==game.tracks[id]:pollReleaseTime() then
-                            _trackRelease(id,true)
-                            goto BREAK_weak
-                        end
+                    if kbKey and kbIsDown(kbKey) and minTime==game.tracks[id]:pollReleaseTime() then
+                        weak=true
+                        break
                     end
                 end
-                _trackRelease(id,false)
-                ::BREAK_weak::
+                _trackRelease(id,weak)
             end
         end
     end

@@ -307,6 +307,12 @@ local setting=FILE.load('conf/settings','-json -canskip')
 if setting then
     for k,v in next,setting do SETTINGS.__data[k]=v end
 end
+if SYSTEM=='Web' then
+    -- The browser runs one loop per display frame, so every loop must draw;
+    -- a saved fullscreen preference cannot provide the user gesture fullscreen needs.
+    SETTINGS.__data.drawRate=100
+    SETTINGS.__data.fullscreen=false
+end
 for k,v in next,SETTINGS.__data do
     SETTINGS.__data[k]=nil
     SETTINGS[k]=v

@@ -1,3 +1,18 @@
+if love._os=='Web' then
+    -- love.js runs Lua 5.1: a missing file must read as nil, and math.log has no base argument
+    local oldRead=love.filesystem.read
+    love.filesystem[('read')]=function(a,b,...)
+        local path=(a=='string' or a=='data') and b or a
+        if love.filesystem.getInfo(path) then return oldRead(a,b,...) end
+    end
+    if math.log(8,2)~=3 then
+        local log=math.log
+        math[('log')]=function(x,base)
+            return base and log(x)/log(base) or log(x)
+        end
+    end
+end
+
 function love.conf(t)
     local identity='Quatrack'
     local mobile=love._os=='Android' or love._os=='iOS'

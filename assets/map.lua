@@ -801,21 +801,19 @@ function Map.new(file)
                         else
                             _syntaxCheck(curTrack==curNotePerLine+1,"Too few notes in one line")
                             readState='rnd'
-                            goto CONTINUE_nextState
                         end
                     end
-                    _syntaxCheck(curTrack<=curNotePerLine,"Too many notes in one line")
-                    curTrack=curTrack+1
-                    str=str:sub(2)
+                    if readState=='note' then
+                        _syntaxCheck(curTrack<=curNotePerLine,"Too many notes in one line")
+                        curTrack=curTrack+1
+                        str=str:sub(2)
+                    end
+                elseif readState=='rnd' and not str:sub(1,1):upper():match('[LRX]') then
+                    readState='time'
                 elseif readState=='rnd' then
                     c=str:sub(1,1)
                     local noJack=c==c:upper()
                     c=c:upper()
-
-                    if not (c=='L' or c=='R' or c=='X') then
-                        readState='time'
-                        goto CONTINUE_nextState
-                    end
 
                     local available={}
                     for i=1,o.tracks do available[i]=i end
@@ -895,7 +893,6 @@ function Map.new(file)
                         _syntaxCheck(false,"Invalid time mark")
                     end
                 end
-                ::CONTINUE_nextState::
             end
 
             local chordCount=0

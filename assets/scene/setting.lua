@@ -6,6 +6,7 @@ local boundaryDispTime
 function scene.load()
     local mobile=SYSTEM=='Android' or SYSTEM=='iOS'
     scene.widgetList.fullscreen:setVisible(not mobile)
+    scene.widgetList.drawRate:setVisible(SYSTEM~='Web')
     scene.widgetList.portrait:setVisible(mobile)
     boundaryDispTime=0
     BG.set()
@@ -76,7 +77,7 @@ scene.widgetList={
 
     WIDGET.new{type='slider',     pos={0,0},x=260,y=1200,w=420,     text=LANG'setting_maxFPS',      widthLimit=200,axis={60,360,10},smooth=true, disp=TABLE.func_getVal(SETTINGS,'maxFPS'),     valueShow=sliderShow_fps,code=TABLE.func_setVal(SETTINGS,'maxFPS')},
     WIDGET.new{type='slider',     pos={0,0},x=260,y=1250,w=420,     text=LANG'setting_updRate',     widthLimit=200,axis={20,100,10},             disp=TABLE.func_getVal(SETTINGS,'updRate'),    valueShow=sliderShow_mul,code=TABLE.func_setVal(SETTINGS,'updRate')},
-    WIDGET.new{type='slider',     pos={0,0},x=260,y=1300,w=420,     text=LANG'setting_drawRate',    widthLimit=200,axis={20,100,10},             disp=TABLE.func_getVal(SETTINGS,'drawRate'),   valueShow=sliderShow_mul,code=TABLE.func_setVal(SETTINGS,'drawRate')},
+    WIDGET.new{name='drawRate',   type='slider', pos={0,0},x=260,y=1300,w=420,     text=LANG'setting_drawRate',    widthLimit=200,axis={20,100,10},             disp=TABLE.func_getVal(SETTINGS,'drawRate'),   valueShow=sliderShow_mul,code=TABLE.func_setVal(SETTINGS,'drawRate')},
     WIDGET.new{type='slider',     pos={0,0},x=260,y=1350,w=210,     text=LANG'setting_msaa',        widthLimit=380,axis={0,4,1},                 disp=function() return SETTINGS.msaa==0 and 0 or math.log(SETTINGS.msaa,2) end, valueShow=function(S) return (S.disp()==0 and 0 or 2^S.disp()).."x" end,  code=function(v) SETTINGS.msaa=v==0 and 0 or 2^v; saveSettings(); if TASK.lock('warnMessage',6.26) then MSG('warn',Text.setting_needRestart,6.26) end end},
 
     WIDGET.new{                   type='switch', pos={1,0},x=-100,y=70,  text=LANG'setting_sysCursor',  widthLimit=360,disp=TABLE.func_getVal(SETTINGS,'sysCursor'),   code=TABLE.func_revVal(SETTINGS,'sysCursor')},
