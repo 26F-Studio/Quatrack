@@ -501,6 +501,17 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: ${{ env.CORE_LOVE_ARTIFACT_NAME }}
+      - name: Update Windows template
+        # The resource compiler in v2 rejects the literal @FileVersion placeholders.
+        shell: python3 {0}
+        run: |
+          version_string = "${{ needs.get-info.outputs.version-string }}"
+          file_version = f"{version_string.replace('.', ',')},0"
+          with open("./.github/build/windows/${{ env.BUILD_TYPE }}/template.rc", "r+", encoding="utf8") as file:
+            data = file.read().replace("@Version", version_string).replace("@FileVersion", file_version)
+            file.seek(0)
+            file.truncate()
+            file.write(data)
       - name: Build Windows packages
         id: build-packages
         # Same pinned v2 as Techmino and Techmino Galaxy; v1 downloads an Inno Setup installer that no longer starts.
